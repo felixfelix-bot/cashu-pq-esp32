@@ -47,3 +47,26 @@ PATH=$HOME/venvs/pq-build/bin:$PATH meson compile -C build-release
 
 That `-Dc_std=c2x -Dcpp_std=c++23` override is a host-toolchain workaround, not
 a change to the library.
+
+## Host baseline (measured so far)
+
+Host: Intel Core i5-8350U (4 cores, 8 threads), Ubuntu 24.04, GCC 14.2, `-O1`,
+AVX2 Keccak backend disabled (`-Dxkcp:avx2_keccak=false`), 2026-12-17.
+
+| k | proof bytes | prove ms | verify ms | sign µs | verify-issuance µs |
+|---|---|---|---|---|---|
+| 1 | 9,109 | 13.1 | 10.0 | 44 | 27 |
+| 2 | 15,522 | 20.9 | 15.6 | 88 | 49 |
+| 4 | 28,348 | 35.9 | 27.0 | 156 | 90 |
+| 8 | 54,000 | 69.3 | 49.9 | 290 | 178 |
+| 16 | 105,304 | 131.1 | 94.8 | 555 | 364 |
+
+One-time: `pk_from_seed` 2.2 ms, `sk_new` 2.0 ms, `pk_new` 0.5 ms.
+Raw data: `results/2026-12-17-desktop-o1-gcc14.json`.
+
+**Build caveat found on this host.** The upstream default
+(`-march=native`, AVX2 Keccak assembler) compiles but segfaults in
+`KeccakP1600_AVX2_AddBytes` during `cashu::prove`, and still segfaults with the
+plain-64-bit Keccak backend at `-O3` and `-O2`. `-O1` runs correctly. The
+debug (-O0) numbers in `results/2026-12-17-desktop-debug-o0.json` are ~30×
+slower and are kept only as evidence that the values are consistent.
