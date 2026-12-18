@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Hard-reset the ESP32-S3 on /dev/ttyACM1 (RTS pulse, DTR low) and capture the
-probe's JSON output."""
+"""Hard-reset the ESP32-S3 on /dev/ttyACM1 (RTS pulse) and stream the probe's
+JSON output to a file, flushing every line so progress is visible while the
+scalar-FAEST VOLEitH prove runs (it is slow).
+
+Usage: capture_probe.py [timeout_seconds] [port] [outfile]
+"""
 import struct
+import sys
 import time
 import fcntl
 
@@ -12,7 +17,10 @@ TIOCMSET = 0x5418
 DTR = 0x002
 RTS = 0x004
 
-port = "/dev/ttyACM1"
+timeout_s = float(sys.argv[1]) if len(sys.argv) > 1 else 900.0
+port = sys.argv[2] if len(sys.argv) > 2 else "/dev/ttyACM1"
+outfile = sys.argv[3] if len(sys.argv) > 3 else "/tmp/vl_capture.txt"
+
 s = serial.Serial(port, 115200, timeout=0.25, write_timeout=2.0)
 
 
@@ -31,22 +39,23 @@ def hard_reset():
 
 hard_reset()
 
-buf = b""
-deadline = time.time() + 60
-while time.time() < deadline:
-    chunk = s.read(4096)
+out = open(outfile, "wb", buffering=0)
+deadline = time.time() + timeout_s
+done = False
+while time.time() < deadline and not done:
+    try:
+        chunk = s.read(4096)
+    except serial.SerialException as e:
+        out.write(("\n[CAPTURE: serial exception: %s]\n" % e).encode())
+        break
     if chunk:
-        buf += chunk
-        if b"free_heap_end" in buf:
-            time.sleep(0.6)
-            buf += s.read(8192)
-            break
-s.close()
-text = buf.decode("utf-8", "replace")
-start = text.find('{\n  "probe"')
-if start == -1:
-    start = text.find('"probe"')
-if start == -1:
-    print(text[-3000:])
-else:
-    print(text[max(0, start - 1):])
+        out.write(chunk)
+        if b"free_heap_end" in chunk or b'"error"' in chunk:
+            done = True
+time.sleep(0.5)
+try:
+    s.close()
+except Exception:
+    pass
+out.close()
+print("captured %d bytes -> %s" % (len(open(outfile, "rb").read()), outfile))
