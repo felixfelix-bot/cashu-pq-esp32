@@ -72,3 +72,26 @@ to the device.
 - `esp32/capture_probe.py` — reset + capture.
 - `results/2026-12-18-esp32s3-voleith.json` — the numbers above.
 - `harness/check_cached.c` — deterministic desktop control (`fnv1a` proof hash).
+
+## Independent confirmation: deterministic proof hash matches the host
+
+A second probe run with a fixed 16-byte prove seed (`0x5A ^ i`) makes the proof
+bytes deterministic, so the device output can be compared byte-for-byte against
+the x86-64 scalar build.
+
+| k | proof B | prove | verify | verify_ok | fnv1a (device) | fnv1a (x86-64) | match |
+|---|---|---|---|---|---|---|---|
+| 1 | 9,109 | 123.79 s | 80.68 s | 1 | `a58a1b4aba5eba96` | `a58a1b4aba5eba96` | yes |
+| 2 | 15,522 | 270.87 s | 134.72 s | 1 | `35d1663ef8bdcb1b` | `35d1663ef8bdcb1b` | yes |
+
+`harness/check_cached.c` on the desktop produced those same two hashes. The
+scalar FAEST backend therefore returns identical proof bytes on Xtensa and on
+x86-64 at both k=1 and k=2, and the verifier accepts them on device.
+
+A third run (k=4, the parallel probe) also verified: proof 28,348 B, prove
+307.13 s, verify 236.01 s, `verified: true`.
+
+Run-to-run spread in `prove` at k=1 is visible in these runs (95.8 s, 123.8 s
+on two different builds/flash of the same code) — the scalar path is CPU-bound
+and the board is shared with serial logging, so treat these as single samples,
+not medians.

@@ -48,5 +48,42 @@
     "Desktop (x86-64 i5-8350U, AVX2, -O3 release with asserts, the same build the article's second table reports): prove 9.8 ms / verify 7.7 ms at k=1. The ESP32-S3 scalar path is ~9,800x slower for prove.",
     "Scalar backend has no Xtensa SIMD: software AES, software carry-less multiply, plain 64-bit Keccak.",
     "Provenance: numbers captured from the parallel probe project at ~/.hermes/cache/scratch/nut501-esp32-full (components/volemole .o files built from the same repo scalar FAEST source). The esp32/voleith project in this repo is the same harness with a deterministic prove seed + fnv1a proof hash; its own flash/capture was blocked by serial-port contention."
-  ]
+  ],
+  "verified_run": {
+    "harness": "esp32/voleith probe (this repo, deterministic prove seed 0x5A^i)",
+    "one_time_us": {
+      "pk_from_seed": 5461864,
+      "sk_new": 5458623,
+      "pk_new": 1805514
+    },
+    "batches": [
+      {
+        "k": 1,
+        "proof_bytes": 9109,
+        "got": 9109,
+        "sign_us": 63156,
+        "verify_issuance_us": 64077,
+        "prove_us": 123789090,
+        "verify_us": 80683792,
+        "verify_ok": 1,
+        "fnv1a": "a58a1b4aba5eba96",
+        "desktop_fnv1a": "a58a1b4aba5eba96",
+        "match": true
+      },
+      {
+        "k": 2,
+        "proof_bytes": 15522,
+        "got": 15522,
+        "sign_us": 126209,
+        "verify_issuance_us": 128138,
+        "prove_us": 270874881,
+        "verify_us": 134719058,
+        "verify_ok": 1,
+        "fnv1a": "35d1663ef8bdcb1b",
+        "desktop_fnv1a": "35d1663ef8bdcb1b",
+        "match": true
+      }
+    ],
+    "note": "Device proof bytes are byte-identical to the x86-64 scalar build (fnv1a over the proof). verify_ok=1 on device for both k."
+  }
 }
