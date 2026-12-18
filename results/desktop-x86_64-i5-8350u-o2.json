@@ -1,0 +1,11 @@
+{
+  "harness": "cashu_pq_bench",
+  "one_time_us": {"pk_from_seed": 7548, "sk_new": 6571, "pk_new": 658},
+  "batches": [
+    {"k": 1, "proof_bytes": 9109, "sign_us": 93, "verify_issuance_us": 55, "prove_us_median": 23096, "verify_us_median": 16913, "reps": 5},
+    {"k": 2, "proof_bytes": 15522, "sign_us": 219, "verify_issuance_us": 132, "prove_us_median": 35594, "verify_us_median": 28279, "reps": 5},
+    {"k": 4, "proof_bytes": 28348, "sign_us": 362, "verify_issuance_us": 225, "prove_us_median": 65307, "verify_us_median": 50025, "reps": 5},
+    {"k": 8, "proof_bytes": 54000, "sign_us": 697, "verify_issuance_us": 443, "prove_us_median": 115864, "verify_us_median": 89578, "reps": 3},
+    {"k": 16, "proof_bytes": 105304, "sign_us": 1345, "verify_issuance_us": 872, "prove_us_median": 225578, "verify_us_median": 173919, "reps": 3}
+  ]
+}
