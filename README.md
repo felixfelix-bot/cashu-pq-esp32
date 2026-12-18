@@ -50,23 +50,31 @@ a change to the library.
 
 ## Host baseline (measured so far)
 
-Host: Intel Core i5-8350U (4 cores, 8 threads), Ubuntu 24.04, GCC 14.2, `-O1`,
-AVX2 Keccak backend disabled (`-Dxkcp:avx2_keccak=false`), 2026-12-17.
+Host: Intel Core i5-8350U (4 cores, 8 threads), Ubuntu 24.04, GCC 14.2.
+Build: `-Dbuildtype=release -Db_ndebug=false` (optimized, asserts restored),
+2026-12-18. `test_cashu` 3/3 passes in this build.
+Raw data: `results/desktop-x86_64-i5-8350u-release-asserts.json`.
 
 | k | proof bytes | prove ms | verify ms | sign µs | verify-issuance µs |
 |---|---|---|---|---|---|
-| 1 | 9,109 | 13.1 | 10.0 | 44 | 27 |
-| 2 | 15,522 | 20.9 | 15.6 | 88 | 49 |
-| 4 | 28,348 | 35.9 | 27.0 | 156 | 90 |
-| 8 | 54,000 | 69.3 | 49.9 | 290 | 178 |
-| 16 | 105,304 | 131.1 | 94.8 | 555 | 364 |
+| 1 | 9,109 | 9.8 | 7.7 | 44 | 24 |
+| 2 | 15,522 | 16.4 | 12.9 | 105 | 54 |
+| 4 | 28,348 | 31.7 | 24.8 | 197 | 117 |
+| 8 | 54,000 | 53.0 | 43.8 | 358 | 205 |
+| 16 | 105,304 | 114.3 | 85.4 | 693 | 407 |
 
-One-time: `pk_from_seed` 2.2 ms, `sk_new` 2.0 ms, `pk_new` 0.5 ms.
-Raw data: `results/2026-12-17-desktop-o1-gcc14.json`.
+One-time: `pk_from_seed` 2.0 ms, `sk_new` 1.7 ms, `pk_new` 0.4 ms.
 
-**Build caveat found on this host.** The upstream default
-(`-march=native`, AVX2 Keccak assembler) compiles but segfaults in
-`KeccakP1600_AVX2_AddBytes` during `cashu::prove`, and still segfaults with the
-plain-64-bit Keccak backend at `-O3` and `-O2`. `-O1` runs correctly. The
-debug (-O0) numbers in `results/2026-12-17-desktop-debug-o0.json` are ~30×
-slower and are kept only as evidence that the values are consistent.
+**Build caveat: `-O3`/`-O2` crash on gcc-14 because of `[[assume]]`.**
+`faest-arch-opt/util.hpp` defines `FAEST_ASSERT(x)` as `assert(x)` without
+`NDEBUG`, but as `[[assume(x)]]` with it. At `kos_vole_check_both` an assertion
+does not hold at the call site, so in any NDEBUG build gcc-14 optimizes on an
+assumption it was told is true and produces a null pointer (`rsi = 0`) in
+`KeccakP1600_AVX2_AddBytes`. Matrix: debug -O0 pass; debugoptimized -O2 -g
+(asserts on) pass; plain -O2 (NDEBUG) crash; release -O3 (NDEBUG) crash;
+release -O3 with `-Db_ndebug=false` 3/3 pass. An earlier `-O1` run also worked —
+at `-O1` gcc doesn't propagate the bogus assumption — which is why the first
+README revision described it as "AVX2 backend only, `-O1` works". That was the
+symptom; the `[[assume]]` under NDEBUG is the cause.
+Debug (-O0) numbers in `results/2026-12-17-desktop-debug-o0.json` are ~30×
+slower and kept only as consistency evidence.

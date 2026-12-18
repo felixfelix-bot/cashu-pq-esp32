@@ -23,14 +23,21 @@ specifically — it reproduces with plain-64-bit Keccak at -O2.
 
 | k | proof B | sign µs | verify-issuance µs | prove µs | verify µs |
 |---|---|---|---|---|---|
-| 1 | 9,109 | 71 | 30 | 15,130 | 9,773 |
-| 2 | 15,522 | 174 | 85 | 19,253 | 16,354 |
-| 4 | 28,348 | 220 | 121 | 30,779 | 25,785 |
-| 8 | 54,000 | 337 | 216 | 57,249 | 45,481 |
-| 16 | 105,304 | 666 | 429 | 114,103 | 92,361 |
+| 1 | 9,109 | 44 | 24 | 9,809 | 7,651 |
+| 2 | 15,522 | 105 | 54 | 16,441 | 12,915 |
+| 4 | 28,348 | 197 | 117 | 31,708 | 24,756 |
+| 8 | 54,000 | 358 | 205 | 52,967 | 43,842 |
+| 16 | 105,304 | 693 | 407 | 114,304 | 85,432 |
 
 `results/desktop-x86_64-i5-8350u-release-asserts.json`. Host i5-8350U.
 `test_cashu` 3/3 passes in this build.
 
-Prove k=1 at ~15 ms and verify at ~10 ms are consistent with the author's CDK
+**Replicated 2026-12-18 (later session).** The same `build-rel-nondebug`
+(`-O3`, asserts restored) harness was re-run three times. Per-run medians at
+k=1: prove 10.6 / 12.3 / 9.4 ms, verify 7.9 / 8.6 / 7.5 ms — matching the
+committed JSON above, not the earlier 15.1 / 9.8 ms table that this doc first
+carried (that appears to have been a single slower run). Raw replicates:
+`results/2026-12-18-desktop-release-asserts-run{1,2,3}.json`.
+
+Prove k=1 at ~10 ms and verify at ~8 ms are consistent with the author's CDK
 single-note numbers (5.5 ms verify on a much newer CPU).
