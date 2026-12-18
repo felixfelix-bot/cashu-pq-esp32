@@ -78,3 +78,18 @@ README revision described it as "AVX2 backend only, `-O1` works". That was the
 symptom; the `[[assume]]` under NDEBUG is the cause.
 Debug (-O0) numbers in `results/2026-12-17-desktop-debug-o0.json` are ~30×
 slower and kept only as consistency evidence.
+
+## ESP32-S3: the VOLE-in-the-Head proof path
+
+`faest-arch-opt` ships only `avx2/` and `aarch64/` backends. A portable
+**scalar** third backend (software AES, bitwise carry-less multiply, explicit-
+copy transposes) lives on branch `pr/scalar-xtensa-backend` of
+<https://github.com/felixfelix-bot/faest-arch-opt> (commit `db418c9`), selected
+with `-DFAEST_FORCE_SCALAR`.
+
+Device numbers (ESP32-S3, PSRAM, scalar path) and the byte-identical proof-hash
+check are in `docs/findings-2026-12-18-esp32s3-voleith.md` and
+`results/2026-12-18-esp32s3-voleith.json`. Build with
+`esp32/build_xtensa_libs.sh` (needs `-O2 -mlongcalls -mtext-section-literals`
+for xkcp and `-Db_ndebug=false` for the assert fix above), then the
+`esp32/voleith` ESP-IDF project.
