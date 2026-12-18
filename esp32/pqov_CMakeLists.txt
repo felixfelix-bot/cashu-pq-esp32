@@ -1,0 +1,13 @@
+# Pre-compiled pqov objects for Xtensa (portable ref implementation).
+# Built with: xtensa-esp32s3-elf-gcc -std=c99 -O2 -D_UTILS_BUILTIN_ -D_OV256_119_45 -D_OV_PKC
+SET(SRC "")
+FILE(GLOB PQOV_OBJS "*.o")
+SET(PQOV_LIBS ${PQOV_OBJS})
+
+idf_component_register(
+    SRCS ${SRC}
+    INCLUDE_DIRS "include" "utils"
+    REQUIRES esp_timer
+)
+
+target_link_libraries(${COMPONENT_LIB} INTERFACE ${PQOV_OBJS})

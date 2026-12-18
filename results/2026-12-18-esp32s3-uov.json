@@ -1,0 +1,17 @@
+{
+  "device": "ESP32-S3 (QFN56 rev v0.2), 8 MB octal PSRAM, 16 MB flash, 240 MHz",
+  "port": "/dev/ttyACM1",
+  "mac": "94:a9:90:2e:37:7c",
+  "idf": "v5.4.1",
+  "build": "pqov ref impl cross-compiled -O2 -mlongcalls; K=119 N=45 ov-Ip-pkc",
+  "config": "CONFIG_SPIRAM=y, INT_WDT off, main task stack 128 KiB",
+  "date": "2026-12-18",
+  "operations": {
+    "generate_keypair_pkc": {"us": 3576509, "note": "3.58 s; longer than the 300 ms interrupt watchdog"},
+    "expand_pk": {"us": 283328},
+    "ov_derive_preimage_sign": {"us": 59735},
+    "ov_publicmap_ct_verify_issuance": {"us": 62310, "best_of_3_us": 62253, "matches_target": true}
+  },
+  "sizes_bytes": {"compressed_pk_cpk": 46591, "secret_key_sk": 278087, "expanded_pk": 321300, "preimage_sig": 135},
+  "heap": {"free_start": 8609700, "free_after_keygen": 7956200, "note": "with PSRAM; internal RAM alone is ~390 KB and cannot hold sk (278 KB) or expanded pk (321 KB)"}
+}

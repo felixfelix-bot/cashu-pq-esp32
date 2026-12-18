@@ -14,6 +14,10 @@
  *
  * Emits JSON on stdout. No interpretation, no rounding-up.
  */
+#if !defined(ESP_PLATFORM)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <vole_mole/cashu_c.h>
 
 #include <stdio.h>
@@ -39,7 +43,7 @@ static uint64_t now_us(void) {
 #define REPS 5
 
 static uint8_t sk_seed[CASHU_PQ_SK_SEED_BYTES];
-static uint8_t pk_bytes[CASHU_PQ_PK_BYTES];
+static uint8_t pk_bytes[CASHU_PQ_PK_BYTES] __attribute__((aligned(64)));
 
 static void fill_deterministic(uint8_t *dst, size_t n, uint8_t tag) {
     for (size_t i = 0; i < n; i++) dst[i] = (uint8_t)(tag + i * 7u + 1u);
@@ -124,8 +128,10 @@ int main(void) {
         }
 
         size_t plen = cashu_pq_proof_bytes((size_t)k);
-        uint8_t *proof = malloc(plen);
-        if (!proof) { fprintf(stderr, "oom\n"); return 1; }
+        uint8_t *proof = NULL;
+        if (posix_memalign((void **)&proof, 64, ((plen + 63) / 64) * 64) != 0 || !proof) {
+            fprintf(stderr, "oom\n"); return 1;
+        }
 
         double prove_us[REPS], verify_us[REPS];
         int reps = (k >= 8) ? 3 : REPS;
