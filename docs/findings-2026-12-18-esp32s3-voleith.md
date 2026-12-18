@@ -1,7 +1,8 @@
 # On-device VOLE-in-the-Head prove/verify: ESP32-S3
 
 Measured 2026-12-18 on the ESP32-S3 (QFN56, rev v0.2, 8 MB octal PSRAM, 16 MB
-flash, 240 MHz), USB-CDC on `/dev/ttyACM1`.
+flash, 160 MHz — `cpu_start: cpu freq: 160000000 Hz` in the boot log), USB-CDC
+on `/dev/ttyACM1`.
 
 This is the number that did not exist anywhere before: the full NUT-501
 post-quantum **VOLE-in-the-Head proof path** running on a microcontroller, with
@@ -13,12 +14,13 @@ a proof the verifier accepts.
 |---|---|---|---|---|---|---|---|
 | 1 | 9,109 | 223 | 59,976 | 62,615 | 95.84 s | 79.93 s | true |
 | 2 | 15,522 | 382 | 119,427 | 125,208 | 187.41 s | 131.10 s | true |
+| 4 | 28,348 | 717 | 238,376 | 250,376 | 307.13 s | 236.01 s | true |
 
 One-time costs: `cashu_pq_public_key_from_seed` 5.42 s, `cashu_pq_sk_new` 5.41 s,
 `cashu_pq_pk_new` 1.82 s.
 
-Desktop reference (x86-64 i5-8350U, AVX2, release + asserts): prove 15.1 ms,
-verify 9.8 ms at k=1. The ESP32-S3 scalar path is **~6,300× slower** on prove.
+Desktop reference (x86-64 i5-8350U, AVX2, `-O3` release with asserts): prove 9.8 ms,
+verify 7.7 ms at k=1. The ESP32-S3 scalar path is **~9,800× slower** on prove.
 
 ## How it was made to run
 
